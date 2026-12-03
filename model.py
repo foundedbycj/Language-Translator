@@ -36,4 +36,6 @@ class SelfAttention(nn.Module):
         output = torch.softmax(scores) @ v
 
         return output
+
+class MultiHeadAttn
     
