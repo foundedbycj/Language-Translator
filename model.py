@@ -7,19 +7,25 @@ import torch.nn as nn
 
 class SelfAttention(nn.Module):
 
-    def __init__(self,dim_model):
-        self.dim_model = dim_model
+    def __init__(self,dim_model,num_head,dropout=0.1):
         super().__init__()
+        self.dim_model = dim_model
+        self.num_head = num_head
+        self.head_dim = dim_model//num_head
 
         self.wQ  = nn.Linear(dim_model,dim_model)
         self.wK  = nn.Linear(dim_model,dim_model)
         self.wV  = nn.Linear(dim_model,dim_model)
+
+        self.wO  = nn.Linear(dim_model,dim_model)
+        self.dropout = nn.Dropout(dropout)
 
     def forward(self,x,valid_mask):
 
         q =  self.wQ(x)
         k =  self.wK (x)
         v =  self.wV(x)
+
 
         scores = q @ torch.transpose(k,dim0=1,dim1=2)
         scores = scores/torch.sqrt(torch.tensor(k.shape[-1]))
@@ -37,5 +43,31 @@ class SelfAttention(nn.Module):
 
         return output
 
-class MultiHeadAttn
+
+class MultiHeadAttention (nn.Module,SelfAttention):
+    def __init__(self,dim_model,num_head,dropout):
+        super().__init__()
+        self.num_head = num_head
+
+        self.model = SelfAttention(dim_model,num_head,dropout)
+
+    def forward(self,x):
+
+
+        output = []
+        for i in range (self.num_head):
+
+            score = self.model(x)
+
+            output.append(score)
+
+        return output
+
+
+
+
+    
+
+
+
     
