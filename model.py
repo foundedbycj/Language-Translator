@@ -44,25 +44,25 @@ class SelfAttention(nn.Module):
         return output
 
 
-class MultiHeadAttention (nn.Module,SelfAttention):
+class MultiHeadAttention (nn.Module):
     def __init__(self,dim_model,num_head,dropout):
         super().__init__()
         self.num_head = num_head
-
-        self.model = SelfAttention(dim_model,num_head,dropout)
+        self.head_dim = dim_model//num_head
+        self.heads = nn.ModuleList([
+            SelfAttention(dim_model,self.head_dim,dropout)
+            for _ in range (num_head)
+            ])
 
     def forward(self,x):
 
 
         output = []
-        for i in range (self.num_head):
-
-            score = self.model(x)
-
+        for head in self.heads:
+            score = head(x)
             output.append(score)
 
         return output
-
 
 
 
