@@ -53,6 +53,7 @@ class MultiHeadAttention (nn.Module):
             SelfAttention(dim_model,self.head_dim,dropout)
             for _ in range (num_head)
             ])
+        self.wO = nn.Linear(dim_model,dim_model)
 
     def forward(self,x):
 
@@ -62,7 +63,13 @@ class MultiHeadAttention (nn.Module):
             score = head(x)
             output.append(score)
 
-        return output
+
+        output=torch.cat(output,dim=-1)
+        return self.wO(output)
+
+
+
+
 
 
 
