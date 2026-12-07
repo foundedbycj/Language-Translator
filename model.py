@@ -67,6 +67,54 @@ class MultiHeadAttention (nn.Module):
         output=torch.cat(output,dim=-1)
         return self.wO(output)
 
+class FeedForward(nn.Module):
+    def __init__(self,in_feature,out_feature):
+        super().__init__()
+
+        self.fc1 = nn.Linear(in_features=in_feature,out_features=out_feature)
+
+    def forward(self,x):
+        return self.fc1(x)
+
+class EncoderLayer(nn.Module):
+
+    def __init__(self,dim_model,num_head,dropout):
+        super().__init__()
+
+        self.attention = MultiHeadAttention(dim_model,num_head,dropout)
+        self.layernorm1 = nn.LayerNorm(dim_model)
+        self.layernorm2 = nn.LayerNorm(dim_model)
+
+
+        self.fc1  = nn.Sequential(nn.Linear(dim_model,256),
+                                  nn.ReLU(),
+                                  nn.Linear(256,dim_model))
+
+    def forward(self,x):
+
+        attn_output = self.attention(x)
+        add1 = attn_output+x
+        norm1  = self.layernorm1(add1)
+        output  = self.fc1(norm1)
+        norm2 = self.layernorm2(output+norm1)
+        return norm2
+
+    
+
+class DecoderLayer(nn.Module):
+
+    def __init__(self,dim_model,num_head,dropout):
+        super().__init__()
+
+        self.
+class Encoder(nn.Module):
+    pass
+
+class Decoder(nn.Module):
+    pass
+
+class Transformer(nn.Module):
+    pass
 
 
 

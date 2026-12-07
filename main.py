@@ -6,11 +6,16 @@ import matplotlib.pyplot as plt
 import torch.nn as nn
 from text_module import Tokeniser,PositionalEncoding
 from torch.nn import Embedding
-data = pd.read_csv('demo.csv')
-X =  data['Comment']
+from sklearn.model_selection import train_test_split
+data = pd.read_csv('DATA/hindi_english_parallel.csv')
+vocab = {"PAD":0,
+         "UNK":1}
 
-tokeniser = Tokeniser()
-tokenised = tokeniser(X)
 
-embedding_model = Embedding(num_embeddings=10000,embedding_dim=X[-2])
-positional_encoder =  PositionalEncoding()
+X = data[['english']]
+y = data['hindi']
+
+X_train,x_test,y_train,y_test = train_test_split(X,y,test_size=0.2, random_state=42)
+
+
+print(y_test)
