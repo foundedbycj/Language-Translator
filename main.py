@@ -39,4 +39,3 @@ for sentence in X_tokenised_train:
 
 
 
-print(vocab)
