@@ -67,14 +67,6 @@ class MultiHeadAttention (nn.Module):
         output=torch.cat(output,dim=-1)
         return self.wO(output)
 
-class FeedForward(nn.Module):
-    def __init__(self,in_feature,out_feature):
-        super().__init__()
-
-        self.fc1 = nn.Linear(in_features=in_feature,out_features=out_feature)
-
-    def forward(self,x):
-        return self.fc1(x)
 
 class EncoderLayer(nn.Module):
 
@@ -106,9 +98,35 @@ class DecoderLayer(nn.Module):
     def __init__(self,dim_model,num_head,dropout):
         super().__init__()
 
-        self.
+        self.encoderstack = nn.ModuleList([
+            Encoder
+        ])
 class Encoder(nn.Module):
-    pass
+    
+    def __init__(self,dim_model,num_head,dropout,num_layer):
+        super().__init__()
+
+        self.layer = nn.ModuleList([
+            Encoder(dim_model,num_head,dropout)
+            for _ in (num_layer)
+        ])
+
+        self.classifier = nn.Linear(
+            in_features=dim_model,
+            out_features=64
+        )
+
+
+    def forward(self,x,valid_mask):
+        for layer in self.layer:
+            x = layer(x,valid_mask)
+        mask = valid_mask.unsqueeze(-1).to(x.dtype)
+        pooled = (x*mask).sum(dim=1)
+        pooled = pooled / mask.sum(dim=1).clamp(min=1)
+        prediction = self.classifier(pooled)
+
+        return(prediction)
+
 
 class Decoder(nn.Module):
     pass
