@@ -13,8 +13,8 @@ from model import Encoder
 data = pd.read_csv('DATA/hindi_english_parallel.csv')
 data = data.dropna(axis=0)
 #create a vocab
-vocab = {"PAD":0,
-         "UNK":1}
+vocab = {"<PAD>":0,
+         "<UNK>":1}
 
 tokeniser = Tokeniser()
 
@@ -63,5 +63,21 @@ X_test = nn.utils.rnn.pad_sequence(X_test,batch_first=True,padding_value=vocab['
 
 # Initiate the embeddings
 
-embedding_model = Embedding(num_embeddings=len(vocab),embedding_dim=128)
+embedding_model = Embedding(num_embeddings=len(vocab),embedding_dim=256)
+
+X_train_embedding = embedding_model(X_train)
+X_test_embedding  = embedding_model(X_test)
+
+
+# Initiate the Positional encoding
+positional_encoding = PositionalEncoding(dim_model=256,max_len=5000)
+
+X_train_encoding  = positional_encoding(X_train_embedding)
+X_test_encoding  = positional_encoding(X_test_embedding)
+
+X_train  = X_train_embedding + X_train_encoding
+X_test   = X_test_embedding  + X_test_encoding
+
+
+print(X_test)
 
