@@ -8,13 +8,14 @@ from text_module import Tokeniser,PositionalEncoding
 from torch.nn import Embedding
 from sklearn.model_selection import train_test_split
 from model import Encoder
-
+from torch.utils.data import dataloader
 
 data = pd.read_csv('DATA/hindi_english_parallel.csv')
 data = data.dropna(axis=0)
 #create a vocab
 vocab = {"<PAD>":0,
          "<UNK>":1}
+
 
 tokeniser = Tokeniser()
 
@@ -50,16 +51,15 @@ def encode_text(text, vocab):
                 vocab.get(word, vocab["<UNK>"])
             )
 
-        encoded.append(ids)
+        encoded.append(torch.tensor(id,dtype=torch.long))
 
     return encoded
 
 X_train = encode_text(X_train,vocab=vocab)
 X_train = encode_text(X_test,vocab=vocab)
 
-
-X_train = nn.utils.rnn.pad_sequence(X_train,batch_first=True,padding_value=vocab['<PAD>'])
-X_test = nn.utils.rnn.pad_sequence(X_test,batch_first=True,padding_value=vocab['<PAD>'])
+X_train = nn.utils.rnn.pad_sequence(X_train,batch_first=True,padding_value=vocab["<PAD>"])
+X_test = nn.utils.rnn.pad_sequence(X_test,batch_first=True,padding_value=vocab["<PAD>"])
 
 # Initiate the embeddings
 
@@ -70,14 +70,13 @@ X_test_embedding  = embedding_model(X_test)
 
 
 # Initiate the Positional encoding
-positional_encoding = PositionalEncoding(dim_model=256,max_len=5000)
+positional_encoding = PositionalEncoding(dim_model=1024,max_len=5000)
 
 X_train_encoding  = positional_encoding(X_train_embedding)
 X_test_encoding  = positional_encoding(X_test_embedding)
 
 X_train  = X_train_embedding + X_train_encoding
 X_test   = X_test_embedding  + X_test_encoding
-
 
 print(X_test)
 
