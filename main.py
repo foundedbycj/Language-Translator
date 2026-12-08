@@ -26,16 +26,42 @@ X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.2, random_state
 
 # Perform Tokenisation on train&test set
 
-X_tokenised_train = tokeniser.tokenise(X_train)
-X_tokenised_test  = tokeniser.tokenise(X_test)
+X_train = tokeniser.tokenise(X_train)
+X_train  = tokeniser.tokenise(X_test)
 
 
 
 # Update the vocab
-for sentence in X_tokenised_train:
+for sentence in X_train:
     for word in sentence:
         if word not in vocab:
             vocab[word] = len(vocab)
 
 
+# Update the train data indicies as per the vocab indicies
+def encode_text(text, vocab):
+    encoded = []
+
+    for sentence in text:
+        ids = []
+
+        for word in sentence:
+            ids.append(
+                vocab.get(word, vocab["<UNK>"])
+            )
+
+        encoded.append(ids)
+
+    return encoded
+
+X_train = encode_text(X_train,vocab=vocab)
+X_train = encode_text(X_test,vocab=vocab)
+
+
+X_train = nn.utils.rnn.pad_sequence(X_train,batch_first=True,padding_value=vocab['<PAD>'])
+X_test = nn.utils.rnn.pad_sequence(X_test,batch_first=True,padding_value=vocab['<PAD>'])
+
+# Initiate the embeddings
+
+embedding_model = Embedding(num_embeddings=len(vocab),embedding_dim=128)
 
