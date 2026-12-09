@@ -12,10 +12,17 @@ from torch.utils.data import DataLoader,TensorDataset
 
 data = pd.read_csv('DATA/hindi_english_parallel.csv')
 data = data[:1000]
-data = data.dropna(axis=0)
-#create a vocab
-vocab = {"<PAD>":0,
-         "<UNK>":1}
+#create both english and hindi vocab
+eng_vocab = {"<PAD>":0,
+         "<UNK>" : 1,
+         "<SOS>" : 2,
+         "<EOS>" : 3}
+
+hindi_vocab = {"<PAD>":0,
+         "<UNK>" : 1,
+         "<SOS>" : 2,
+         "<EOS>" : 3}
+
 
 
 tokeniser = Tokeniser()
@@ -36,9 +43,13 @@ y_train  = tokeniser.tokenise(y_train)
 # Update the vocab
 for sentence in X_train:
     for word in sentence:
-        if word not in vocab:
-            vocab[word] = len(vocab)
+        if word not in eng_vocab:
+            eng_vocab[word] = len(eng_vocab)
 
+for sentence in y_train : 
+    for word in sentence:
+        if word not in hindi_vocab:
+            hindi_vocab[word] = len(hindi_vocab)
 
 # Update the train data indicies as per the vocab indicies
 def encode_text(text, vocab):
@@ -56,18 +67,20 @@ def encode_text(text, vocab):
 
     return encoded
 
-X_train = encode_text(X_train,vocab=vocab)
-y_train= encode_text(y_train,vocab=vocab)
+X_train = encode_text(X_train,vocab=eng_vocab)
+y_train= encode_text(y_train,vocab=hindi_vocab)
 
-X_train = nn.utils.rnn.pad_sequence(X_train,batch_first=True,padding_value=vocab["<PAD>"])
-y_train = nn.utils.rnn.pad_sequence(y_train,batch_first=True,padding_value=vocab["<PAD>"])
+X_train = nn.utils.rnn.pad_sequence(X_train,batch_first=True,padding_value=eng_vocab["<PAD>"])
+y_train = nn.utils.rnn.pad_sequence(y_train,batch_first=True,padding_value=hindi_vocab["<PAD>"])
 
 # Initiate the embeddings
 
-embedding_model = Embedding(num_embeddings=len(vocab),embedding_dim=256)
+embedding_model_eng = Embedding(num_embeddings=len(eng_vocab),embedding_dim=256)
+embedding_model_hindi = Embedding(num_embeddings=len(hindi_vocab),embedding_dim=256)
 
-X_train_embedding = embedding_model(X_train)
-y_train_embedding  = embedding_model(y_train)
+
+X_train_embedding = embedding_model_eng(X_train)
+y_train_embedding  = embedding_model_hindi(y_train)
 
 
 # Initiate the Positional encoding
@@ -85,5 +98,7 @@ dataset = TensorDataset(X_train,y_train)
 loader  = DataLoader(dataset,32,False)
 
 for X_batch,y_batch in loader:
-    print(y_batch.shape)
+
+    break
+print(y_batch.shape)
 
