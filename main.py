@@ -35,6 +35,7 @@ X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.2, random_state
 
 # Perform Tokenisation on train&test set
 
+
 X_train = tokeniser.tokenise(X_train)
 y_train  = tokeniser.tokenise(y_train)
 
@@ -81,6 +82,7 @@ embedding_model_hindi = Embedding(num_embeddings=len(hindi_vocab),embedding_dim=
 
 X_train_embedding = embedding_model_eng(X_train)
 y_train_embedding  = embedding_model_hindi(y_train)
+print(y_train.shape, X_train.shape)
 
 
 # Initiate the Positional encoding
@@ -100,5 +102,5 @@ loader  = DataLoader(dataset,32,False)
 for X_batch,y_batch in loader:
 
     break
-print(y_batch.shape)
 
+print(X_batch.shape, y_batch.shape)
