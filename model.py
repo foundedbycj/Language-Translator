@@ -59,12 +59,16 @@ class MultiHeadAttention (nn.Module):
             ])
         self.wO = nn.Linear(dim_model,dim_model)
 
-    def forward(self,x,valid_mask=None,casual_mask=None):
+    def forward(self,x,valid_mask=None,casual_mask=None,key_value=None):
+
+
+        if keyvalue is None:
+            keyvalue=x
 
 
         output = []
         for head in self.heads:
-            score = head(x,valid_mask,casual_mask)
+            score = head(x,valid_mask,casual_mask,key_value)
             output.append(score)
 
 
@@ -117,30 +121,54 @@ class Encoder(nn.Module):
         super().__init__()
 
         self.layer = nn.ModuleList([
-            Encoder(dim_model,num_head,dropout)
-            for _ in (num_layer)])
+            EncoderLayer(dim_model,num_head,d_ff,dropout)
+            for _ in range(num_layer)])
 
 
     def forward(self,x,valid_mask):
         for layer in self.layer:
             x = layer(x,valid_mask)
-        mask = valid_mask.unsqueeze(-1).to(x.dtype)
-        pooled = (x*mask).sum(dim=1)
-        pooled = pooled / mask.sum(dim=1).clamp(min=1)
-        prediction = self.classifier(pooled)
 
-        return(prediction)
+        return(x)
 
     
 class DecoderLayer(nn.Module):
 
-    def __init__(self,dim_model,dropout):
+    def __init__(self,dim_model,d_ff,num_head,dropout):
         super().__init__()
 
-        self.mask
+        self.masked_attn = MultiHeadAttention(dim_model,num_head,dropout)
+        self.cross_attn  = MultiHeadAttention(dim_model,num_head,dropout)
+        self.ff    = FeedForward(dim_model,d_ff,dropout)
+        self.norm1 = nn.LayerNorm(dim_model)
+        self.norm2 = nn.LayerNorm(dim_model)
+        self.norm3 = nn.LayerNorm(dim_model)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self,x,encoder_ouput,tgt_valid_mask,src_valid_mask):
+
+        seq_len = x.size(1)
+        casual_mask = torch.triu(torch.ones(seq_len,seq_len,device=x.device),diagonal=1).bool()
+        attn = self.masked_attn(x,valid_mask=tgt_valid_mask,casual_mask=casual_mask)
+        x = self.norm1(x + self.dropout(attn))
+
+        attn = self.cross_attn(x,key_value=encoder_ouput,valid_mask=src_valid_mask)
+
+        x = self.norm2(x+self.dropout(attn))
+
+        output = self.ff(x)
+
+        x = self.norm3(x+self.dropout(output))
+
+        return(x)
+
+
+
 
 class Decoder(nn.Module):
-    
+
+
+    def __init__
 
 class Transformer(nn.Module):
     pass
