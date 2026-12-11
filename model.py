@@ -166,13 +166,24 @@ class DecoderLayer(nn.Module):
 
 
 class Decoder(nn.Module):
+    def __init__(self,dim_model,d_ff,num_head,dropout,num_layers):
+        super().__init__()
+        self.layers = nn.ModuleList([
+            DecoderLayer(dim_model=dim_model,
+            d_ff=d_ff,
+            num_head=num_head,
+            dropout=dropout)
 
+            for _ in range(num_layers)
+        ])
 
-    def __init__
+    def forward(self,x,encoder_output,tgt_valid_mask,src_valid_mask):
+        for layer in self.layers :
+            x = layer(x,encoder_output,tgt_valid_mask,src_valid_mask)
 
-class Transformer(nn.Module):
-    pass
-
+        return x
+            
+ 
 
 
 
