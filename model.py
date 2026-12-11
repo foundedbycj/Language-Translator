@@ -182,7 +182,25 @@ class Decoder(nn.Module):
             x = layer(x,encoder_output,tgt_valid_mask,src_valid_mask)
 
         return x
-            
+
+
+class Transformer(nn.Module):
+    def __init__(self,
+        src_vocab_size,
+        tgt_vocab_size,
+        dim_model,
+        num_head,
+        d_ff,
+        num_layer,
+        src_pad_idx,
+        tgt_pad_idx,
+        dropout=0.1):
+        
+        super().__init__()
+
+        self.src_pad_idx=src_pad_idx
+        self.tgt_pad_idx=tgt_pad_idx
+        
  
 
 
