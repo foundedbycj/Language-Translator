@@ -7,7 +7,7 @@ import torch.nn as nn
 from text_module import Tokeniser,PositionalEncoding
 from torch.nn import Embedding
 from sklearn.model_selection import train_test_split
-from model import Encoder
+from model import Encoder, Transformer
 from torch.utils.data import DataLoader,TensorDataset
 
 data = pd.read_csv('DATA/hindi_english_parallel.csv')
@@ -99,8 +99,32 @@ y_train   = y_train_embedding  + y_train_encoding
 dataset = TensorDataset(X_train,y_train)
 loader  = DataLoader(dataset,32,False)
 
-for X_batch,y_batch in loader:
 
-    break
+model = Transformer(len(eng_vocab),len(hindi_vocab),dim_model=256,num_head=8,d_ff=1024,
+num_layer=6,src_pad_idx=eng_vocab["<PAD>"],tgt_pad_idx=hindi_vocab["<PAD>"],
+dropout=0.1)
 
-print(X_batch.shape, y_batch.shape)
+criterion = nn.CrossEntropyLoss(weight=model.parameters())
+
+
+optimizer = torch.optim.Adam(model.parameters(),lr=0.001)
+
+
+def train_model(epochs):
+    model.train()
+
+    for epoch in range(epochs):
+        for batch in loader:
+            X_batch,y_batch = batch
+
+            y_pred = model(X_batch,y_batch[:,:-1])
+
+            loss = criterion(y_pred.view(-1,len(hindi_vocab)),y_batch[:,1:].reshape(-1))
+
+            loss.backward()
+            optimizer.step()
+            optimizer.zero_grad()
+
+        print(f"Epoch {epoch+1} Loss: {loss.item()}")
+
+train_model(10)

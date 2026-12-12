@@ -58,7 +58,7 @@ class MultiHeadAttention (nn.Module):
             SelfAttention(dim_model,self.head_dim,dropout)
             for _ in range (num_head)
             ])
-        self.wO = nn.Linear(dim_model,dim_model)
+  
 
     def forward(self,x,valid_mask=None,casual_mask=None,key_value=None):
 
@@ -97,10 +97,10 @@ class FeedForward(nn.Module):
 
 class EncoderLayer(nn.Module):
 
-    def __init__(self,dim_model,dff,dropout):
+    def __init__(self,dim_model,num_head,dff,dropout):
         super().__init__()
 
-        self.attention = MultiHeadAttention(dim_model,dropout)
+        self.attention = MultiHeadAttention(dim_model,num_head,dropout)
         self.layernorm1 = nn.LayerNorm(dim_model)
         self.layernorm2 = nn.LayerNorm(dim_model)
 
@@ -121,13 +121,13 @@ class Encoder(nn.Module):
     def __init__(self,dim_model,num_head,d_ff,dropout,num_layer):
         super().__init__()
 
-        self.layer = nn.ModuleList([
+        self.layers = nn.ModuleList([
             EncoderLayer(dim_model,num_head,d_ff,dropout)
             for _ in range(num_layer)])
 
 
     def forward(self,x,valid_mask):
-        for layer in self.layer:
+        for layer in self.layers:
             x = layer(x,valid_mask)
 
         return(x)
@@ -209,7 +209,7 @@ class Transformer(nn.Module):
         self.src_pe=PositionalEncoding(dim_model,5000,dropout)
         self.tgt_pe=PositionalEncoding(dim_model,5000,dropout)
 
-        self.encoder=Encoder(dim_model,num_head,d_ff,dropout,num_layer)
+        self.encoder=Encoder(dim_model,d_ff,num_head,dropout,num_layer)
         self.decoder=Decoder(dim_model,d_ff,num_head,dropout,num_layer)
 
         self.output_layer=nn.Linear(dim_model,tgt_vocab_size)
