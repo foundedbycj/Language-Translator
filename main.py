@@ -74,34 +74,19 @@ y_train= encode_text(y_train,vocab=hindi_vocab)
 X_train = nn.utils.rnn.pad_sequence(X_train,batch_first=True,padding_value=eng_vocab["<PAD>"])
 y_train = nn.utils.rnn.pad_sequence(y_train,batch_first=True,padding_value=hindi_vocab["<PAD>"])
 
-# Initiate the embeddings
-
-embedding_model_eng = Embedding(num_embeddings=len(eng_vocab),embedding_dim=256)
-embedding_model_hindi = Embedding(num_embeddings=len(hindi_vocab),embedding_dim=256)
-
-
-X_train_embedding = embedding_model_eng(X_train)
-y_train_embedding  = embedding_model_hindi(y_train)
-print(y_train.shape, X_train.shape)
-
-
-# Initiate the Positional encoding
-positional_encoding = PositionalEncoding(dim_model=256,max_len=5000)
-
-X_train_encoding  = positional_encoding(X_train_embedding)
-y_train_encoding  = positional_encoding(y_train_embedding)
-
-X_train  = X_train_embedding + X_train_encoding
-y_train   = y_train_embedding  + y_train_encoding
-
-
 
 dataset = TensorDataset(X_train,y_train)
 loader  = DataLoader(dataset,32,False)
 
 
-model = Transformer(len(eng_vocab),len(hindi_vocab),dim_model=256,num_head=8,d_ff=1024,
-num_layer=6,src_pad_idx=eng_vocab["<PAD>"],tgt_pad_idx=hindi_vocab["<PAD>"],
+model = Transformer(len(eng_vocab),
+len(hindi_vocab),
+dim_model=256,
+num_head=8,
+d_ff=1024,
+num_layer=6,
+src_pad_idx=eng_vocab["<PAD>"],
+tgt_pad_idx=hindi_vocab["<PAD>"],
 dropout=0.1)
 
 criterion = nn.CrossEntropyLoss()

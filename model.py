@@ -63,13 +63,13 @@ class MultiHeadAttention (nn.Module):
     def forward(self,x,valid_mask=None,casual_mask=None,key_value=None):
 
 
-        if keyvalue is None:
-            keyvalue=x
+        if key_value is None:
+            key_value=x
 
 
         output = []
         for head in self.heads:
-            score = head(x,valid_mask,casual_mask,key_value)
+            score = head(x,valid_mask,casual_mask)
             output.append(score)
 
 
@@ -107,13 +107,17 @@ class EncoderLayer(nn.Module):
 
         self.fc1  = FeedForward(dim_model,dff,dropout)
 
-    def forward(self,x):
+    def forward(self,x,valid_mask=None):
 
-        attn_output = self.attention(x)
+        attn_output = self.attention(x,valid_mask=valid_mask)
         norm1  = self.layernorm1(attn_output+x)
         output  = self.fc1(norm1)
         norm2 = self.layernorm2(output+norm1)
-        return norm2
+        return norm2    
+
+        if valid_mask is not None:
+            x = x*valid_mask.unsqueeze(1).float()
+            
 
         
 class Encoder(nn.Module):
@@ -217,8 +221,8 @@ class Transformer(nn.Module):
     
     def forward(self,src,tgt):
 
-        src_valid_mask = src!=src.pad_idx
-        tgt_valid_mask = tgt!=tgt.pad_idx
+        src_valid_mask = src!=self.src_pad_idx
+        tgt_valid_mask = tgt!=self.tgt_pad_idx
 
 
         src = self.src_embedding(src)
