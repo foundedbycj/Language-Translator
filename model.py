@@ -1,3 +1,4 @@
+from text_module import PositionalEncoding
 import torch
 import numpy as np
 import pandas as pd
@@ -200,15 +201,28 @@ class Transformer(nn.Module):
 
         self.src_pad_idx=src_pad_idx
         self.tgt_pad_idx=tgt_pad_idx
+
+        self.src_embedding=nn.Embedding(src_vocab_size,dim_model,padding_idx=src_pad_idx)
+        self.tgt_embedding=nn.Embedding(tgt_vocab_size,dim_model,padding_idx=tgt_pad_idx)
         
- 
 
+        self.src_pe=PositionalEncoding(dim_model,5000,dropout)
+        self.tgt_pe=PositionalEncoding(dim_model,5000,dropout)
 
+        self.encoder=Encoder(dim_model,num_head,d_ff,dropout,num_layer)
+        self.decoder=Decoder(dim_model,d_ff,num_head,dropout,num_layer)
 
-
+        self.output_layer=nn.Linear(dim_model,tgt_vocab_size)
 
     
+    def forward(self,src,tgt):
+
+        src_valid_mask = src != src.padding_idx
+        tgt_valid_mask = tgt !=tgt.padding_idx
 
 
+        src = self.src_embedding(src)
+        src = self.src_pe(src)
 
-    
+
+        encoder_output = self.encoder(src,src_valid_mask)
