@@ -135,7 +135,7 @@ class Encoder(nn.Module):
     
 class DecoderLayer(nn.Module):
 
-    def __init__(self,dim_model,d_ff,num_head,dropout):
+    def __init__(self,num_head,dim_model,d_ff,dropout):
         super().__init__()
 
         self.masked_attn = MultiHeadAttention(dim_model,num_head,dropout)
@@ -167,7 +167,7 @@ class DecoderLayer(nn.Module):
 
 
 class Decoder(nn.Module):
-    def __init__(self,dim_model,d_ff,num_head,dropout,num_layers):
+    def __init__(self,dim_model,num_head,d_ff,dropout,num_layer):
         super().__init__()
         self.layers = nn.ModuleList([
             DecoderLayer(dim_model=dim_model,
@@ -175,7 +175,7 @@ class Decoder(nn.Module):
             num_head=num_head,
             dropout=dropout)
 
-            for _ in range(num_layers)
+            for _ in range(num_layer)
         ])
 
     def forward(self,x,encoder_output,tgt_valid_mask,src_valid_mask):
@@ -209,16 +209,16 @@ class Transformer(nn.Module):
         self.src_pe=PositionalEncoding(dim_model,5000,dropout)
         self.tgt_pe=PositionalEncoding(dim_model,5000,dropout)
 
-        self.encoder=Encoder(dim_model,d_ff,num_head,dropout,num_layer)
-        self.decoder=Decoder(dim_model,d_ff,num_head,dropout,num_layer)
+        self.encoder=Encoder(dim_model,num_head,d_ff,dropout,num_layer)
+        self.decoder=Decoder(dim_model,num_head,d_ff,dropout,num_layer)
 
         self.output_layer=nn.Linear(dim_model,tgt_vocab_size)
 
     
     def forward(self,src,tgt):
 
-        src_valid_mask = src != src.padding_idx
-        tgt_valid_mask = tgt !=tgt.padding_idx
+        src_valid_mask = src!=src.pad_idx
+        tgt_valid_mask = tgt!=tgt.pad_idx
 
 
         src = self.src_embedding(src)

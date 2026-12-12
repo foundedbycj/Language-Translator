@@ -104,7 +104,7 @@ model = Transformer(len(eng_vocab),len(hindi_vocab),dim_model=256,num_head=8,d_f
 num_layer=6,src_pad_idx=eng_vocab["<PAD>"],tgt_pad_idx=hindi_vocab["<PAD>"],
 dropout=0.1)
 
-criterion = nn.CrossEntropyLoss(weight=model.parameters())
+criterion = nn.CrossEntropyLoss()
 
 
 optimizer = torch.optim.Adam(model.parameters(),lr=0.001)
