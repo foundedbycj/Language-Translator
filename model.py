@@ -226,3 +226,13 @@ class Transformer(nn.Module):
 
 
         encoder_output = self.encoder(src,src_valid_mask)
+
+        tgt = self.tgt_embedding(tgt)
+        tgt = self.tgt_pe(tgt)
+
+        decoder_output = self.decoder(tgt,encoder_output,tgt
+        ,src_valid_mask)
+
+        output = self.output_layer(decoder_output)
+
+        return output
