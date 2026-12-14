@@ -8,24 +8,19 @@ import math
 
 class SelfAttention(nn.Module):
 
-    def __init__(self,dim_model,num_head,dropout=0.1):
+    def __init__(self,dim_model,head_dim,dropout=0.1):
         super().__init__()
-        self.dim_model = dim_model
-        self.num_head = num_head
-        self.head_dim = dim_model//num_head
-
-        self.wQ  = nn.Linear(dim_model,self.head_dim)
-        self.wK  = nn.Linear(dim_model,self.head_dim)
-        self.wV  = nn.Linear(dim_model,self.head_dim)
-
-        self.wO  = nn.Linear(dim_model,dim_model)
+        self.head_dim = head_dim
+        self.wQ  = nn.Linear(dim_model,head_dim)
+        self.wK  = nn.Linear(dim_model,head_dim)
+        self.wV  = nn.Linear(dim_model,head_dim)
         self.dropout = nn.Dropout(dropout)
 
-    def forward(self,x,valid_mask=None,casual_mask=None):
+    def forward(self,x,valid_mask=None,casual_mask=None,key_value=None):
 
         q =  self.wQ(x)
-        k =  self.wK (x)
-        v =  self.wV(x)
+        k =  self.wK (key_value)
+        v =  self.wV(key_value)
 
 
         scores = q @ torch.transpose(k,dim0=1,dim1=2)
@@ -52,7 +47,9 @@ class SelfAttention(nn.Module):
 class MultiHeadAttention (nn.Module):
     def __init__(self,dim_model,num_head,dropout):
         super().__init__()
+        
         self.num_head = num_head
+
         self.head_dim = dim_model//num_head
         self.heads = nn.ModuleList([
             SelfAttention(dim_model,self.head_dim,dropout)
@@ -114,10 +111,11 @@ class EncoderLayer(nn.Module):
         norm1  = self.layernorm1(attn_output+x)
         output  = self.fc1(norm1)
         norm2 = self.layernorm2(output+norm1)
-        return norm2    
 
         if valid_mask is not None:
-            x = x*valid_mask.unsqueeze(1).float()
+            x = x*valid_mask.unsqueeze(-1).float()
+
+        return x 
             
 
         
@@ -135,7 +133,7 @@ class Encoder(nn.Module):
         for layer in self.layers:
             x = layer(x,valid_mask)
 
-        return(x)
+        return x
 
     
 class DecoderLayer(nn.Module):

@@ -112,4 +112,6 @@ def train_model(epochs):
 
         print(f"Epoch {epoch+1} Loss: {loss.item()}")
 
-train_model(10)
+torch.save(obj=model.state_dict(),f='weights.pt')
+
+train_model(100)
