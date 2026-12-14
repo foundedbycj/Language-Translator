@@ -92,7 +92,7 @@ dropout=0.1)
 criterion = nn.CrossEntropyLoss()
 
 
-optimizer = torch.optim.Adam(model.parameters(),lr=0.001)
+optimizer = torch.optim.Adam(model.parameters(),lr=0.003)
 
 
 def train_model(epochs):
@@ -112,6 +112,11 @@ def train_model(epochs):
 
         print(f"Epoch {epoch+1} Loss: {loss.item()}")
 
-torch.save(obj=model.state_dict(),f='weights.pt')
+torch.save(obj={
+    'eng_vocab' : eng_vocab,
+    'hindi_vocab ' : hindi_vocab,
+    'weights' : model.state_dict()
+},f='weights.pt')
 
-train_model(100)
+train_model(13)
+
