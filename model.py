@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import torch.nn as nn
-
+import math
 
 class SelfAttention(nn.Module):
 
@@ -14,9 +14,9 @@ class SelfAttention(nn.Module):
         self.num_head = num_head
         self.head_dim = dim_model//num_head
 
-        self.wQ  = nn.Linear(dim_model,dim_model)
-        self.wK  = nn.Linear(dim_model,dim_model)
-        self.wV  = nn.Linear(dim_model,dim_model)
+        self.wQ  = nn.Linear(dim_model,self.head_dim)
+        self.wK  = nn.Linear(dim_model,self.head_dim)
+        self.wV  = nn.Linear(dim_model,self.head_dim)
 
         self.wO  = nn.Linear(dim_model,dim_model)
         self.dropout = nn.Dropout(dropout)
@@ -29,7 +29,7 @@ class SelfAttention(nn.Module):
 
 
         scores = q @ torch.transpose(k,dim0=1,dim1=2)
-        scores = scores/torch.sqrt((k.shape[-1]))
+        scores = scores/math.sqrt(k.shape[-1])
         
         if valid_mask is not None:
             scores  = scores.masked_fill(
@@ -58,7 +58,8 @@ class MultiHeadAttention (nn.Module):
             SelfAttention(dim_model,self.head_dim,dropout)
             for _ in range (num_head)
             ])
-  
+        self.wO  = nn.Linear(dim_model,dim_model)
+
 
     def forward(self,x,valid_mask=None,casual_mask=None,key_value=None):
 
@@ -69,7 +70,7 @@ class MultiHeadAttention (nn.Module):
 
         output = []
         for head in self.heads:
-            score = head(x,valid_mask,casual_mask)
+            score = head(x,valid_mask,casual_mask,key_value)
             output.append(score)
 
 
@@ -229,13 +230,12 @@ class Transformer(nn.Module):
         src = self.src_pe(src)
 
 
-        encoder_output = self.encoder(src,src_valid_mask)
+        encoder_output = self.encoder(x=src,valid_mask=src_valid_mask)
 
         tgt = self.tgt_embedding(tgt)
         tgt = self.tgt_pe(tgt)
 
-        decoder_output = self.decoder(tgt,encoder_output,tgt
-        ,src_valid_mask)
+        decoder_output = self.decoder(tgt,encoder_output,tgt_valid_mask,src_valid_mask)
 
         output = self.output_layer(decoder_output)
 
