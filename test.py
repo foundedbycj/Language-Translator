@@ -18,18 +18,17 @@ from model import Encoder, Transformer
 from torch.utils.data import DataLoader,TensorDataset
 
 data = pd.read_csv('DATA/hindi_english_parallel.csv')
-data = data[:1000]
+data = data[1000:2000]
 #create both english and hindi vocab
 
 
 checkpoint = torch.load('weights.pt',map_location='cpu',weights_only=True)
 
+eng_vocab  = checkpoint['eng_vocab']
 
-eng_vocab  = checkpoint.get('eng_vocab')
+hindi_vocab = checkpoint['hindi_vocab ']
 
-hindi_vocab = checkpoint.get('hindi_vocab')
-
-weights     = checkpoint.get('weights')
+weights     = checkpoint['weights']
 
 tokeniser = Tokeniser()
 
@@ -95,7 +94,10 @@ model.eval()
 
 with torch.no_grad():
 
- output = model(X_test)
+ output = model(X_test,y_test[:,:-1])
  print(output)
 
+predicitons = output.argmax(dim=-1)
 
+
+print(predicitons)

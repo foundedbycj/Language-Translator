@@ -114,7 +114,7 @@ def train_model(epochs):
 
 torch.save(obj={
     'eng_vocab' : eng_vocab,
-    'hindi_vocab ' : hindi_vocab,
+    'hindi_vocab' : hindi_vocab,
     'weights' : model.state_dict()
 },f='weights.pt')
 
