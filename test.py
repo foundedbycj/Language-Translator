@@ -1,12 +1,8 @@
-from torch.utils.checkpoint import checkpoint
 import torch 
 import torch.nn as nn
 from model import Transformer
 import pandas as pd
-
-
 import torch
-
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -21,6 +17,7 @@ data = pd.read_csv('DATA/hindi_english_parallel.csv')
 data = data[1000:2000]
 #create both english and hindi vocab
 
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 checkpoint = torch.load('weights.pt',map_location='cpu',weights_only=True)
 
@@ -86,6 +83,27 @@ dropout=0.1)
 
 
 
+id_to_hindi = {v:k for k,v in hindi_vocab.items()}
+id_to_eng   = {v:k for k,v in eng_vocab.items()}
+
+
+def decode(id,vocab):
+    words = []
+    for token in id:
+
+        word =vocab.get(token,"UNK")
+
+        if word == "<EOS>":
+            break
+
+        if word not in {"<PAD>","<SOS>"}:
+
+            words.append(word)
+    
+    return " ".join(words)
+
+all_actual = []
+all_prediction  = []
 
 
 model.load_state_dict(weights)
@@ -94,13 +112,41 @@ model.eval()
 
 with torch.no_grad():
 
- output = model(X_test,y_test[:,:-1])
- print(output)
+    for src,tgt in loader:
+        
+        src = src.to(DEVICE)
+        tgt = tgt.to(DEVICE)
 
-predicitons = output.argmax(dim=-1)
+        decoder_in = tgt[:,:-1]
+
+        output = model(src,decoder_in)
+
+        prediction = torch.argmax(output,dim=-1)
+
+        all_prediction.extend(prediction.cpu().tolist())
+
+        all_actual.extend(tgt[:,1:].cpu().tolist())
 
 
-print(predicitons)
+for i in range(min(1, len(all_prediction))):
+
+    print("\n" + "=" * 60)
+
+    print("SAMPLE:", i + 1)
+
+    print("ENGLISH:")
+    print(decode(X_test[i].tolist(), id_to_eng))
+
+    print("\nPREDICTED HINDI:")
+    print(decode(all_prediction[i], id_to_hindi))
+
+    print("\nACTUAL HINDI:")
+    print(decode(all_actual[i], id_to_hindi))
+
+    print("=" * 60)
 
 
-id_to_hindi = {v:k for k ,v in hindi_vocab.items()}
+
+
+
+
