@@ -101,3 +101,6 @@ predicitons = output.argmax(dim=-1)
 
 
 print(predicitons)
+
+
+id_to_hindi = {v:k for k ,v in hindi_vocab.items()}
