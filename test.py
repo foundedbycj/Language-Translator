@@ -14,10 +14,10 @@ from model import Encoder, Transformer
 from torch.utils.data import DataLoader,TensorDataset
 
 data = pd.read_csv('DATA/hindi_english_parallel.csv')
-data = data[1000:2000]
+data = data[:2000]
 #create both english and hindi vocab
 
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+DEVICE = torch.device("cpu")
 
 checkpoint = torch.load('weights.pt',map_location='cpu',weights_only=True)
 
@@ -30,10 +30,9 @@ weights     = checkpoint['weights']
 tokeniser = Tokeniser()
 
 
-X = data['english']
-y = data['hindi']
+X_test = data['english']
+y_test = data['hindi']
 
-X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.2, random_state=42)
 
 # Perform Tokenisation on train&test set
 
@@ -128,7 +127,7 @@ with torch.no_grad():
         all_actual.extend(tgt[:,1:].cpu().tolist())
 
 
-for i in range(min(1, len(all_prediction))):
+for i in range(27):
 
     print("\n" + "=" * 60)
 

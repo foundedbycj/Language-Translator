@@ -113,11 +113,13 @@ def train_model(epochs):
 
         print(f"Epoch {epoch+1} Loss: {loss.item()}")
 
+
+train_model(27)
+
 torch.save(obj={
     'eng_vocab' : eng_vocab,
     'hindi_vocab ' : hindi_vocab,
     'weights' : model.state_dict()
 },f='weights.pt')
 
-train_model(25)
 

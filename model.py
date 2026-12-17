@@ -6,6 +6,8 @@ import matplotlib.pyplot as plt
 import torch.nn as nn
 import math
 
+
+# SELF ATTENTION
 class SelfAttention(nn.Module):
 
     def __init__(self,dim_model,head_dim,dropout=0.1):
@@ -43,7 +45,8 @@ class SelfAttention(nn.Module):
         return output
 
 
-    
+
+# MULTIHEAD ATTENTION (DERIVED FROM SELF ATTENTION)
 class MultiHeadAttention (nn.Module):
     def __init__(self,dim_model,num_head,dropout):
         super().__init__()
@@ -74,6 +77,8 @@ class MultiHeadAttention (nn.Module):
         output=torch.cat(output,dim=-1)
         return self.wO(output)
 
+
+#  Linear PASS
 class FeedForward(nn.Module):
 
     def __init__(self, dim_model, d_ff, dropout=0.1):
@@ -93,6 +98,8 @@ class FeedForward(nn.Module):
 
         return x
 
+
+# ONE BLOCK OF ENCODER
 class EncoderLayer(nn.Module):
 
     def __init__(self,dim_model,num_head,dff,dropout):
@@ -118,7 +125,7 @@ class EncoderLayer(nn.Module):
         return x 
             
 
-        
+# STACK OF ENCODER BLOCKS TOGETHER( n = 6)
 class Encoder(nn.Module):
     
     def __init__(self,dim_model,num_head,d_ff,dropout,num_layer):
@@ -135,7 +142,9 @@ class Encoder(nn.Module):
 
         return x
 
-    
+
+
+# DECODER BLOCK (FOR HINDI TRANSLATION)
 class DecoderLayer(nn.Module):
 
     def __init__(self,num_head,dim_model,d_ff,dropout):
@@ -168,7 +177,7 @@ class DecoderLayer(nn.Module):
 
 
 
-
+# STACKS OF DECODERS (n=6)
 class Decoder(nn.Module):
     def __init__(self,dim_model,num_head,d_ff,dropout,num_layer):
         super().__init__()
@@ -188,6 +197,7 @@ class Decoder(nn.Module):
         return x
 
 
+# TRANSFORMER BLOCK (ENCODER + DECODER)
 class Transformer(nn.Module):
     def __init__(self,
         src_vocab_size,
