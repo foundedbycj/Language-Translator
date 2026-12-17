@@ -92,7 +92,7 @@ dropout=0.1)
 criterion = nn.CrossEntropyLoss()
 
 
-optimizer = torch.optim.Adam(model.parameters(),lr=0.001)
+optimizer = torch.optim.Adam(model.parameters(),lr=0.0001)
 
 print(torch.cuda.is_available())
 
@@ -119,5 +119,5 @@ torch.save(obj={
     'weights' : model.state_dict()
 },f='weights.pt')
 
-train_model(13)
+train_model(25)
 
