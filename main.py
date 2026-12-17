@@ -92,7 +92,7 @@ dropout=0.1)
 criterion = nn.CrossEntropyLoss()
 
 
-optimizer = torch.optim.Adam(model.parameters(),lr=0.002)
+optimizer = torch.optim.Adam(model.parameters(),lr=0.001)
 
 print(torch.cuda.is_available())
 
