@@ -74,11 +74,11 @@ y_train= encode_text(y_train,vocab=hindi_vocab)
 X_train = nn.utils.rnn.pad_sequence(X_train,batch_first=True,padding_value=eng_vocab["<PAD>"])
 y_train = nn.utils.rnn.pad_sequence(y_train,batch_first=True,padding_value=hindi_vocab["<PAD>"])
 
-
+# INITIALISE THE DATASET 
 dataset = TensorDataset(X_train,y_train)
 loader  = DataLoader(dataset,32,False)
 
-
+# INITIATE  THE MODEL CLASS
 model = Transformer(len(eng_vocab),
 len(hindi_vocab),
 dim_model=256,
@@ -95,6 +95,8 @@ criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(),lr=0.0001)
 
 print(torch.cuda.is_available())
+
+#TRAINING LOOP 
 
 def train_model(epochs):
     model.train()

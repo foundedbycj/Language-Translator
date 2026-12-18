@@ -4,6 +4,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import torch.nn as nn
 
+#Building a tokeniser  to split and tokenise the text
+
 class Tokeniser:
 
 
@@ -22,6 +24,8 @@ class Tokeniser:
 
         return text
 
+
+# PERFORM POSTIONAL ENCODING
 class PositionalEncoding(nn.Module):
 
     def __init__(self,dim_model,max_len = 5000,dropout = 0.1):
@@ -48,4 +52,4 @@ class PositionalEncoding(nn.Module):
 
     
 
-        
+    
