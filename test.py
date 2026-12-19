@@ -126,7 +126,7 @@ with torch.no_grad():
 
         all_actual.extend(tgt[:,1:].cpu().tolist())
 
-
+#Print the text sequences
 for i in range(27):
 
     print("\n" + "=" * 60)
